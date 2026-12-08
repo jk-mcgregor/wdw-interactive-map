@@ -1,0 +1,69 @@
+{
+  "parkName": "Magic Kingdom Park",
+  "themeParksLiveUrl": "https://api.themeparks.wiki/v1/entity/75ea578a-adc8-4116-a54d-dccb60765ef9/live",
+  "hotspots": [
+    {
+      "id": "main-street-usa",
+      "title": "Main Street, U.S.A.",
+      "land": "Main Street, U.S.A.",
+      "category": "walkway",
+      "coords": { "x": 50, "y": 84 },
+      "summary": "Stroll past Victorian storefronts toward Cinderella Castle and soak in the morning park atmosphere.",
+      "photoUrl": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1200&q=80",
+      "photoCaption": "Placeholder scene photo — swap with your own park photo or asset.",
+      "youtubeId": "dQw4w9WgXcQ",
+      "youtubeStartSeconds": 0,
+      "youtubeLabel": "Main Street Walking Tour",
+      "themeParksEntityId": null,
+      "merchLinks": [
+        {
+          "label": "Main Street & Castle Collection",
+          "url": "https://www.disneystore.com/search/?q=Magic+Kingdom"
+        }
+      ],
+      "nextHotspotId": "haunted-mansion"
+    },
+    {
+      "id": "haunted-mansion",
+      "title": "Haunted Mansion",
+      "land": "Liberty Square",
+      "category": "attraction",
+      "coords": { "x": 34, "y": 46 },
+      "summary": "Step inside the manor for a doom-buggy tour past grim grinning ghosts and the ballroom.",
+      "photoUrl": "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1200&q=80",
+      "photoCaption": "Placeholder facade image — replace with your own shot.",
+      "youtubeId": "dQw4w9WgXcQ",
+      "youtubeStartSeconds": 15,
+      "youtubeLabel": "Haunted Mansion Ride POV",
+      "themeParksEntityId": "",
+      "merchLinks": [
+        {
+          "label": "Haunted Mansion Merch Search",
+          "url": "https://www.disneystore.com/search/?q=Haunted+Mansion"
+        }
+      ],
+      "nextHotspotId": "fantasyland-courtyard"
+    },
+    {
+      "id": "fantasyland-courtyard",
+      "title": "Fantasyland Courtyard",
+      "land": "Fantasyland",
+      "category": "walkway",
+      "coords": { "x": 52, "y": 32 },
+      "summary": "Classic storybook spires, pastel facades, and breezy strolls between dark rides and treats.",
+      "photoUrl": "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&w=1200&q=80",
+      "photoCaption": "Placeholder scene image — replace with your own shot.",
+      "youtubeId": "dQw4w9WgXcQ",
+      "youtubeStartSeconds": 30,
+      "youtubeLabel": "Fantasyland Walk & Ambience",
+      "themeParksEntityId": null,
+      "merchLinks": [
+        {
+          "label": "Fantasyland & Classic Disney",
+          "url": "https://www.disneystore.com/search/?q=Fantasyland"
+        }
+      ],
+      "nextHotspotId": "main-street-usa"
+    }
+  ]
+}
