@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Park Hotspot Prototype</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --border: #334155;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.9rem 1.25rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .live-pill {
+      font-size: 0.85rem;
+      color: var(--muted);
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      min-height: calc(100vh - 58px);
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Map Stage */
+    .map-stage {
+      position: relative;
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 25% 20%, rgba(56, 189, 248, 0.08), transparent 45%),
+        var(--bg);
+    }
+
+    .map-frame {
+      position: relative;
+      width: 100%;
+      max-width: 900px;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        #131c31;
+      background-size: 40px 40px;
+    }
+
+    .map-frame img.map-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      display: block;
+    }
+
+    .hotspot-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      border: 2px solid #fff;
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, background 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .hotspot-pin:hover,
+    .hotspot-pin:focus-visible {
+      transform: translate(-50%, -50%) scale(1.08);
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .hotspot-pin[aria-pressed="true"] {
+      background: #f8fafc;
+      color: #0f172a;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+
+    /* Inspector Drawer */
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 860px) {
+      .inspector {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 0.15rem 0.55rem;
+      border-radius: 6px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .telemetry-box {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.7rem 0.85rem;
+      font-size: 0.9rem;
+    }
+
+    .status-ok { color: var(--ok); font-weight: 600; }
+    .status-warn { color: var(--warn); font-weight: 600; }
+    .status-bad { color: var(--bad); font-weight: 600; }
+
+    .media-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .media-card img {
+      width: 100%;
+      max-height: 210px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .media-caption {
+      padding: 0.55rem 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+
+    .video-frame iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .merch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .merch-link {
+      display: inline-flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0.75rem;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .merch-link:hover {
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: auto;
+      padding-top: 0.5rem;
+    }
+
+    button.btn {
+      padding: 0.6rem 0.9rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.btn.primary {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+
+    .fallback-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="park-title">Interactive Park Map Prototype</h1>
+    <div class="live-pill" id="live-status">Loading live park telemetry...</div>
+  </header>
+
+  <main class="workspace">
+    <section class="map-stage" aria-label="Interactive Park Map">
+      <div class="map-frame" id="map-frame">
+        <!-- Optional: replace src with a local or hosted map image -->
+        <img
+          class="map-bg"
+          src=""
+          alt=""
+          onerror="this.style.display='none'"
+        />
+        <div id="pins-container"></div>
+      </div>
+    </section>
+
+    <aside class="inspector" aria-live="polite">
+      <div>
+        <div class="meta-row">
+          <span class="tag" id="hs-category">stop</span>
+          <span id="hs-land">Land</span>
+        </div>
+        <h2 id="hs-title" style="margin: 0.35rem 0 0.4rem;">Select a hotspot</h2>
+        <p id="hs-summary" style="margin: 0; color: var(--muted);"></p>
+      </div>
+
+      <div class="telemetry-box" id="hs-telemetry">
+        Live wait telemetry: <span>—</span>
+      </div>
+
+      <div class="media-card">
+        <img id="hs-photo" alt="" />
+        <div class="media-caption" id="hs-photo-caption"></div>
+      </div>
+
+      <div class="media-card">
+        <div class="video-frame" id="hs-video-container">
+          <div class="fallback-note">Select a hotspot to load its video.</div>
+        </div>
+        <div class="media-caption" id="hs-video-caption"></div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">
+          Merchandise &amp; Shopping
+        </div>
+        <div class="merch-list" id="hs-merch"></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="next-stop-btn" type="button">
+          Walk to Next Stop →
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const state = {
+      data: null,
+      selectedId: null,
+      liveByEntityId: new Map()
+    };
+
+    const els = {
+      parkTitle: document.getElementById("park-title"),
+      liveStatus: document.getElementById("live-status"),
+      pinsContainer: document.getElementById("pins-container"),
+      category: document.getElementById("hs-category"),
+      land: document.getElementById("hs-land"),
+      title: document.getElementById("hs-title"),
+      summary: document.getElementById("hs-summary"),
+      telemetry: document.getElementById("hs-telemetry"),
+      photo: document.getElementById("hs-photo"),
+      photoCaption: document.getElementById("hs-photo-caption"),
+      videoContainer: document.getElementById("hs-video-container"),
+      videoCaption: document.getElementById("hs-video-caption"),
+      merch: document.getElementById("hs-merch"),
+      nextStopBtn: document.getElementById("next-stop-btn")
+    };
+
+    function formatStatusBadge(status) {
+      if (!status) return `<span>Unknown</span>`;
+      const upper = String(status).toUpperCase();
+      if (upper === "OPERATING") return `<span class="status-ok">OPERATING</span>`;
+      if (upper === "DOWN") return `<span class="status-bad">DOWN</span>`;
+      return `<span class="status-warn">${upper}</span>`;
+    }
+
+    function renderTelemetry(hotspot) {
+      if (!hotspot.themeParksEntityId) {
+        els.telemetry.innerHTML =
+          `Live wait telemetry: <span>Not an attraction stop (walkway/area)</span>`;
+        return;
+      }
+
+      const entity = state.liveByEntityId.get(hotspot.themeParksEntityId);
+      if (!entity) {
+        els.telemetry.innerHTML =
+          `Live wait telemetry: <span>No matching live record right now</span>`;
+        return;
+      }
+
+      const waitMin = entity?.queue?.STANDBY?.waitTime;
+      const waitText =
+        typeof waitMin === "number" ? `<strong>${waitMin} min</strong> standby` : "No standby wait reported";
+
+      els.telemetry.innerHTML = `
+        <div>Status: ${formatStatusBadge(entity.status)} · ${waitText}</div>
+      `;
+    }
+
+    function renderVideo(hotspot) {
+      els.videoContainer.innerHTML = "";
+      els.videoCaption.textContent = hotspot.youtubeLabel || "Video";
+
+      if (!hotspot.youtubeId) {
+        els.videoContainer.innerHTML = `<div class="fallback-note">No video configured for this spot.</div>`;
+        return;
+      }
+
+      const startParam = hotspot.youtubeStartSeconds ? `&start=${Number(hotspot.youtubeStartSeconds)}` : "";
+      const iframe = document.createElement("iframe");
+      iframe.src = `https://www.youtube.com/embed/${encodeURIComponent(hotspot.youtubeId)}?rel=0${startParam}`;
+      iframe.title = hotspot.youtubeLabel || hotspot.title;
+      iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+      iframe.allowFullscreen = true;
+
+      const watchLink = document.createElement("div");
+      watchLink.className = "media-caption";
+      const directUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(hotspot.youtubeId)}${hotspot.youtubeStartSeconds ? `&t=${Number(hotspot.youtubeStartSeconds)}s` : ""}`;
+      watchLink.innerHTML = `<a href="${directUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--accent);">Open on YouTube if embed is blocked ↗</a>`;
+
+      els.videoContainer.appendChild(iframe);
+      els.videoCaption.append(" · ");
+      els.videoCaption.appendChild(watchLink.firstChild);
+    }
+
+    function renderMerch(hotspot) {
+      els.merch.innerHTML = "";
+      const links = hotspot.merchLinks || [];
+      if (!links.length) {
+        els.merch.innerHTML = `<div class="fallback-note">No shopping links listed for this stop.</div>`;
+        return;
+      }
+
+      for (const item of links) {
+        const a = document.createElement("a");
+        a.className = "merch-link";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.innerHTML = `<span>${item.label}</span><span>↗</span>`;
+        els.merch.appendChild(a);
+      }
+    }
+
+    function selectHotspot(id) {
+      const hotspots = state.data?.hotspots || [];
+      const hotspot = hotspots.find((h) => h.id === id) || hotspots[0];
+      if (!hotspot) return;
+
+      state.selectedId = hotspot.id;
+
+      // Update pin states
+      document.querySelectorAll(".hotspot-pin").forEach((btn) => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.id === hotspot.id));
+      });
+
+      els.category.textContent = hotspot.category || "stop";
+      els.land.textContent = hotspot.land || "";
+      els.title.textContent = hotspot.title;
+      els.summary.textContent = hotspot.summary || "";
+
+      // Photo
+      if (hotspot.photoUrl) {
+        els.photo.style.display = "block";
+        els.photo.src = hotspot.photoUrl;
+        els.photo.alt = hotspot.title;
+      } else {
+        els.photo.style.display = "none";
+      }
+      els.photoCaption.textContent = hotspot.photoCaption || "";
+
+      renderTelemetry(hotspot);
+      renderVideo(hotspot);
+      renderMerch(hotspot);
+
+      els.nextStopBtn.disabled = !hotspot.nextHotspotId;
+      els.nextStopBtn.onclick = () => {
+        if (hotspot.nextHotspotId) {
+          selectHotspot(hotspot.nextHotspotId);
+        }
+      };
+    }
+
+    function renderPins(hotspots) {
+      els.pinsContainer.innerHTML = "";
+      hotspots.forEach((spot, index) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hotspot-pin";
+        btn.dataset.id = spot.id;
+        btn.style.left = `${spot.coords?.x ?? 50}%`;
+        btn.style.top = `${spot.coords?.y ?? 50}%`;
+        btn.textContent = `${index + 1}. ${spot.title}`;
+        btn.setAttribute("aria-pressed", "false");
+        btn.addEventListener("click", () => selectHotspot(spot.id));
+        els.pinsContainer.appendChild(btn);
+      });
+    }
+
+    async function loadLiveTelemetry(liveUrl) {
+      if (!liveUrl) {
+        els.liveStatus.textContent = "Live telemetry URL not set";
+        return;
+      }
+      try {
+        const res = await fetch(liveUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        const items = Array.isArray(payload.liveData) ? payload.liveData : [];
+        state.liveByEntityId.clear();
+        for (const item of items) {
+          if (item?.id) state.liveByEntityId.set(item.id, item);
+        }
+        els.liveStatus.textContent = `Live feed synced (${items.length} entities)`;
+        if (state.selectedId) {
+          const current = state.data.hotspots.find((h) => h.id === state.selectedId);
+          if (current) renderTelemetry(current);
+        }
+      } catch (err) {
+        els.liveStatus.textContent = "Live feed unavailable (showing static hotspot view)";
+      }
+    }
+
+    async function init() {
+      try {
+        const res = await fetch("./data/hotspots.json");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        state.data = await res.json();
+        els.parkTitle.textContent = state.data.parkName || "Interactive Park Map Prototype";
+        renderPins(state.data.hotspots || []);
+        if (state.data.hotspots?.length) {
+          selectHotspot(state.data.hotspots[0].id);
+        }
+        await loadLiveTelemetry(state.data.themeParksLiveUrl);
+      } catch (err) {
+        els.title.textContent = "Could not load data/hotspots.json";
+        els.summary.textContent =
+          "Serve this folder over HTTP (not file://) and verify data/hotspots.json exists.";
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
